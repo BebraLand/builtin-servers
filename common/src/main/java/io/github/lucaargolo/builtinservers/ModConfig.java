@@ -1,6 +1,6 @@
 package io.github.lucaargolo.builtinservers;
 
-import net.minecraft.client.network.ServerInfo;
+import net.minecraft.client.multiplayer.ServerData;
 
 import java.util.List;
 
@@ -50,8 +50,8 @@ public class ModConfig {
             return result;
         }
 
-        public static ServerConfig fromServerInfo(ServerInfo serverInfo) {
-            return new ModConfig.ServerConfig(serverInfo.name, serverInfo.address);
+        public static ServerConfig fromServerInfo(ServerData serverInfo) {
+            return new ModConfig.ServerConfig(serverInfo.name, serverInfo.ip);
         }
     }
 

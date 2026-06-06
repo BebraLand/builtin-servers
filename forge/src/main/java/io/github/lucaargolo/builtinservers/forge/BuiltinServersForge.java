@@ -1,7 +1,7 @@
 package io.github.lucaargolo.builtinservers.forge;
 
 import io.github.lucaargolo.builtinservers.BuiltinServers;
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -18,6 +18,6 @@ public class BuiltinServersForge {
     public void onClientSetup(FMLClientSetupEvent event){
         BuiltinServers.initializeClient(FMLPaths.CONFIGDIR.get(), null);
 
-        BuiltinServers.onClientStarted(MinecraftClient.getInstance());
+        BuiltinServers.onClientStarted(Minecraft.getInstance());
     }
 }

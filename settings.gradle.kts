@@ -11,6 +11,7 @@ pluginManagement {
         }
         maven { url = uri("https://maven.architectury.dev/") }
         maven { url = uri("https://maven.minecraftforge.net/") }
+        maven { url = uri("https://maven.neoforged.net/releases/") }
         mavenLocal()
     }
 
@@ -30,5 +31,6 @@ pluginManagement {
 include("common")
 include("fabric")
 include("forge")
+include("neoforge")
 
 rootProject.name = "builtin-servers"

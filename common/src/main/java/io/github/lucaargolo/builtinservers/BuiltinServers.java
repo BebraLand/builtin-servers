@@ -4,9 +4,9 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParser;
 import io.github.lucaargolo.builtinservers.mixed.MixedServerInfo;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ServerInfo;
-import net.minecraft.client.option.ServerList;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.ServerList;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.Nullable;
@@ -28,7 +28,7 @@ public class BuiltinServers {
     public static ModConfig CONFIG;
     private static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
-    public static void initializeClient(Path configPath, @Nullable Consumer<Consumer<MinecraftClient>> eventRegister_clientStarted) {
+    public static void initializeClient(Path configPath, @Nullable Consumer<Consumer<Minecraft>> eventRegister_clientStarted) {
         File configFile = new File(configPath + File.separator + "builtinservers.json");
 
         LOGGER.info("Trying to read servers file...");
@@ -60,12 +60,12 @@ public class BuiltinServers {
         if(eventRegister_clientStarted != null) eventRegister_clientStarted.accept(BuiltinServers::onClientStarted);
     }
 
-    public static void onClientStarted(MinecraftClient client){
+    public static void onClientStarted(Minecraft client){
         ServerList serverList = new ServerList(client);
-        serverList.loadFile();
+        serverList.load();
         if(serverList.size() == 0) {
             CONFIG.getBuiltinServers().forEach( serverConfig ->  {
-                ServerInfo builtinServer = new BuiltinServerInfo(serverConfig.getName(), serverConfig.getAddress(), serverConfig.isForced());
+                ServerData builtinServer = new BuiltinServerInfo(serverConfig.getName(), serverConfig.getAddress(), serverConfig.isForced());
                 serverList.add(builtinServer, false);
             });
         } else {
@@ -73,7 +73,7 @@ public class BuiltinServers {
             List<ModConfig.ServerConfig> savedServers = new ArrayList<>(serverList.size());
             int i = 0;
             while (i != serverList.size()) {
-                ServerInfo savedServer = serverList.get(i);
+                ServerData savedServer = serverList.get(i);
                 if(((MixedServerInfo) savedServer).builtinservers_isForced()) {
                     ModConfig.ServerConfig savedServerConfig = ModConfig.ServerConfig.fromServerInfo(savedServer);
                     savedServers.add(savedServerConfig);
@@ -85,11 +85,11 @@ public class BuiltinServers {
             }
             forcedConfigs.removeAll(savedServers);
             forcedConfigs.forEach(serverConfig -> {
-                ServerInfo builtinServer = new BuiltinServerInfo(serverConfig.getName(), serverConfig.getAddress(), true);
+                ServerData builtinServer = new BuiltinServerInfo(serverConfig.getName(), serverConfig.getAddress(), true);
                 serverList.add(builtinServer, false);
             });
         }
-        serverList.saveFile();
+        serverList.save();
     }
 
 }

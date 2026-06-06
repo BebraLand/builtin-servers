@@ -1,15 +1,14 @@
 package io.github.lucaargolo.builtinservers.mixin;
 
 import io.github.lucaargolo.builtinservers.mixed.MixedServerInfo;
-import net.minecraft.client.network.ServerInfo;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.nbt.CompoundTag;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
-@Mixin(ServerInfo.class)
+@Mixin(ServerData.class)
 public class MixinServerInfo implements MixedServerInfo {
 
     private boolean builtinservers_isBuiltin;
@@ -34,14 +33,16 @@ public class MixinServerInfo implements MixedServerInfo {
         this.builtinservers_isForced = value;
     }
 
-    @Inject(at = @At("TAIL"), method = "toNbt", locals = LocalCapture.CAPTURE_FAILSOFT)
-    public void builtinservers_injectCustomDataToNbt(CallbackInfoReturnable<NbtCompound> cir, NbtCompound nbtCompound) {
+    @Inject(at = @At("RETURN"), method = "write")
+    public void builtinservers_injectCustomDataToNbt(CallbackInfoReturnable<CompoundTag> cir) {
+        CompoundTag nbtCompound = cir.getReturnValue();
         nbtCompound.putBoolean("builtinservers_isBuiltin", builtinservers_isBuiltin);
         nbtCompound.putBoolean("builtinservers_isForced", builtinservers_isForced);
     }
 
-    @Inject(at = @At("TAIL"), method = "fromNbt", locals = LocalCapture.CAPTURE_FAILSOFT)
-    private static void builtinservers_readCustomDataFromNbt(NbtCompound root, CallbackInfoReturnable<ServerInfo> cir, ServerInfo serverInfo) {
+    @Inject(at = @At("RETURN"), method = "read")
+    private static void builtinservers_readCustomDataFromNbt(CompoundTag root, CallbackInfoReturnable<ServerData> cir) {
+        ServerData serverInfo = cir.getReturnValue();
         MixedServerInfo mixedServerInfo = (MixedServerInfo) serverInfo;
         mixedServerInfo.builtinservers_setBuiltin(root.getBoolean("builtinservers_isBuiltin"));
         mixedServerInfo.builtinservers_setForced(root.getBoolean("builtinservers_isForced"));
